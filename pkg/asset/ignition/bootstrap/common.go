@@ -33,6 +33,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap/azure"
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap/baremetal"
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap/gcp"
+	"github.com/openshift/installer/pkg/asset/ignition/bootstrap/kubevirt"
 	"github.com/openshift/installer/pkg/asset/ignition/bootstrap/vsphere"
 	mcign "github.com/openshift/installer/pkg/asset/ignition/machine"
 	"github.com/openshift/installer/pkg/asset/installconfig"
@@ -48,6 +49,7 @@ import (
 	aztypes "github.com/openshift/installer/pkg/types/azure"
 	baremetaltypes "github.com/openshift/installer/pkg/types/baremetal"
 	gcptypes "github.com/openshift/installer/pkg/types/gcp"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	vspheretypes "github.com/openshift/installer/pkg/types/vsphere"
 )
@@ -66,6 +68,8 @@ var (
 		"coredns.service",
 		"ironic.service",
 		"master-bmh-update.service",
+		// kubevirt platform services
+		"kubevirt-bootstrap-vip.service",
 	}
 
 	rhcosEnabledServices = []string{
@@ -110,6 +114,7 @@ type platformTemplateData struct {
 	BareMetal *baremetal.TemplateData
 	VSphere   *vsphere.TemplateData
 	GCP       *gcp.TemplateData
+	KubeVirt  *kubevirt.TemplateData
 }
 
 // Common is an asset that generates the ignition config for bootstrap nodes.
@@ -238,6 +243,40 @@ func (a *Common) generateConfig(dependencies asset.Parents, templateData *bootst
 	)
 
 	switch platform {
+	case kubevirttypes.Name:
+		hostname := fmt.Sprintf("%s-bootstrap", clusterID.InfraID)
+		hostnameFile := igntypes.File{
+			Node: igntypes.Node{
+				Path:      "/etc/hostname",
+				Overwrite: ptr.To(true),
+			},
+			FileEmbedded1: igntypes.FileEmbedded1{
+				Mode: ptr.To(420),
+				Contents: igntypes.Resource{
+					Source: ptr.To(dataurl.EncodeBytes([]byte(hostname))),
+				},
+			},
+		}
+		a.Config.Storage.Files = append(a.Config.Storage.Files, hostnameFile)
+		a.Config.Systemd.Units = append(a.Config.Systemd.Units, igntypes.Unit{
+			Name:    "qemu-guest-agent.service",
+			Enabled: ignutil.BoolToPtr(true),
+		})
+		if len(installConfig.Config.KubeVirt.APIVIPs) > 0 {
+			apiVIP := installConfig.Config.KubeVirt.APIVIPs[0]
+			clusterDomain := installConfig.Config.ClusterDomain()
+			hostsEntries := fmt.Sprintf("\n%s api-int.%s api.%s\n", apiVIP, clusterDomain, clusterDomain)
+			a.Config.Storage.Files = append(a.Config.Storage.Files, igntypes.File{
+				Node: igntypes.Node{
+					Path: "/etc/hosts",
+				},
+				FileEmbedded1: igntypes.FileEmbedded1{
+					Append: []igntypes.Resource{{
+						Source: ptr.To(dataurl.EncodeBytes([]byte(hostsEntries))),
+					}},
+				},
+			})
+		}
 	case nutanixtypes.Name:
 		// Inserts the file "/etc/hostname" with the bootstrap machine name to the bootstrap ignition data
 		hostname := fmt.Sprintf("%s-bootstrap", clusterID.InfraID)
@@ -345,6 +384,11 @@ func (a *Common) getTemplateData(dependencies asset.Parents, bootstrapInPlace bo
 		platformData.GCP = gcp.GetTemplateData(installConfig.Config.Platform.GCP)
 	case vspheretypes.Name:
 		platformData.VSphere = vsphere.GetTemplateData(installConfig.Config.Platform.VSphere)
+	case kubevirttypes.Name:
+		platformData.KubeVirt = kubevirt.GetTemplateData(
+			installConfig.Config.Platform.KubeVirt,
+			installConfig.Config.ClusterDomain(),
+		)
 	}
 
 	bootstrapNodeIP := os.Getenv("OPENSHIFT_INSTALL_BOOTSTRAP_NODE_IP")

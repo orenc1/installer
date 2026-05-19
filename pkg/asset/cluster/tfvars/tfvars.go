@@ -54,6 +54,7 @@ import (
 	"github.com/openshift/installer/pkg/types/external"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/kubevirt"
 	"github.com/openshift/installer/pkg/types/none"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
@@ -139,6 +140,9 @@ func (t *TerraformVariables) Generate(ctx context.Context, parents asset.Parents
 	switch platform {
 	case external.Name, none.Name:
 		return errors.Errorf("cannot create the cluster because %q is a UPI platform", platform)
+	case kubevirt.Name:
+		t.FileList = []*asset.File{}
+		return nil
 	}
 
 	masterIgn := string(masterIgnAsset.Files()[0].Data)

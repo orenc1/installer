@@ -9,6 +9,7 @@ import (
 	"github.com/openshift/installer/pkg/asset"
 	"github.com/openshift/installer/pkg/asset/installconfig"
 	baremetaltypes "github.com/openshift/installer/pkg/types/baremetal"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	openstacktypes "github.com/openshift/installer/pkg/types/openstack"
 	ovirttypes "github.com/openshift/installer/pkg/types/ovirt"
@@ -59,6 +60,8 @@ func (a *MCSCertKey) Generate(ctx context.Context, dependencies asset.Parents) e
 		vips = installConfig.Config.Ovirt.APIVIPs
 	case vspheretypes.Name:
 		vips = installConfig.Config.VSphere.APIVIPs
+	case kubevirttypes.Name:
+		vips = installConfig.Config.KubeVirt.APIVIPs
 	}
 
 	cfg.IPAddresses = []net.IP{}

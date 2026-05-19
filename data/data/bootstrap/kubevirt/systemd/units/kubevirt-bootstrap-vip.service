@@ -1,0 +1,14 @@
+[Unit]
+Description=Assign API and Ingress VIPs for KubeVirt bootstrap
+Wants=network-online.target
+After=network-online.target NetworkManager-wait-online.service
+Before=kubelet.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/kubevirt-bootstrap-vip.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=network-online.target multi-user.target

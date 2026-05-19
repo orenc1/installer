@@ -28,6 +28,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/machines/azure"
 	"github.com/openshift/installer/pkg/asset/machines/gcp"
 	"github.com/openshift/installer/pkg/asset/machines/ibmcloud"
+	kubevirtcapi "github.com/openshift/installer/pkg/asset/machines/kubevirt"
 	nutanixcapi "github.com/openshift/installer/pkg/asset/machines/nutanix"
 	"github.com/openshift/installer/pkg/asset/machines/openstack"
 	"github.com/openshift/installer/pkg/asset/machines/powervs"
@@ -45,6 +46,7 @@ import (
 	externaltypes "github.com/openshift/installer/pkg/types/external"
 	gcptypes "github.com/openshift/installer/pkg/types/gcp"
 	ibmcloudtypes "github.com/openshift/installer/pkg/types/ibmcloud"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 	nonetypes "github.com/openshift/installer/pkg/types/none"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	openstacktypes "github.com/openshift/installer/pkg/types/openstack"
@@ -521,6 +523,40 @@ func (c *ClusterAPI) Generate(ctx context.Context, dependencies asset.Parents) e
 		)
 		if err != nil {
 			return fmt.Errorf("failed to generate IBM Cloud VPC machine manifests: %w", err)
+		}
+	case kubevirttypes.Name:
+		mpool := kubevirttypes.MachinePool{}
+		if ic.Platform.KubeVirt.DefaultMachinePlatform != nil {
+			mpool.Set(ic.Platform.KubeVirt.DefaultMachinePlatform)
+		}
+		if pool.Platform.KubeVirt != nil {
+			mpool.Set(pool.Platform.KubeVirt)
+		}
+		pool.Platform.KubeVirt = &mpool
+
+		for _, role := range []string{"master", "bootstrap"} {
+			machines, err := kubevirtcapi.GenerateMachines(clusterID.InfraID, ic, &pool, role)
+			if err != nil {
+				return fmt.Errorf("unable to generate CAPI %s machines for KubeVirt: %w", role, err)
+			}
+			c.FileList = append(c.FileList, machines...)
+		}
+
+		for _, workerPool := range ic.Compute {
+			wpool := workerPool
+			wmpool := kubevirttypes.MachinePool{}
+			if ic.Platform.KubeVirt.DefaultMachinePlatform != nil {
+				wmpool.Set(ic.Platform.KubeVirt.DefaultMachinePlatform)
+			}
+			if wpool.Platform.KubeVirt != nil {
+				wmpool.Set(wpool.Platform.KubeVirt)
+			}
+			wpool.Platform.KubeVirt = &wmpool
+			machines, err := kubevirtcapi.GenerateMachines(clusterID.InfraID, ic, &wpool, "worker")
+			if err != nil {
+				return fmt.Errorf("unable to generate CAPI worker machines for KubeVirt: %w", err)
+			}
+			c.FileList = append(c.FileList, machines...)
 		}
 	case externaltypes.Name, nonetypes.Name, baremetaltypes.Name:
 		return nil

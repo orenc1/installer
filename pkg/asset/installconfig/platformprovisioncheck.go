@@ -26,6 +26,7 @@ import (
 	"github.com/openshift/installer/pkg/types/external"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/kubevirt"
 	"github.com/openshift/installer/pkg/types/none"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
@@ -192,6 +193,8 @@ func (a *PlatformProvisionCheck) Generate(ctx context.Context, dependencies asse
 		}
 	case external.Name, none.Name:
 		// no special provisioning requirements to check
+	case kubevirt.Name:
+		// kubevirt provisioning validated via infra kubeconfig connectivity
 	case nutanix.Name:
 		err := nutanixconfig.ValidateForProvisioning(ic.Config)
 		if err != nil {

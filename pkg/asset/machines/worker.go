@@ -57,6 +57,7 @@ import (
 	externaltypes "github.com/openshift/installer/pkg/types/external"
 	gcptypes "github.com/openshift/installer/pkg/types/gcp"
 	ibmcloudtypes "github.com/openshift/installer/pkg/types/ibmcloud"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 	nonetypes "github.com/openshift/installer/pkg/types/none"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	openstacktypes "github.com/openshift/installer/pkg/types/openstack"
@@ -775,7 +776,7 @@ func (w *Worker) Generate(ctx context.Context, dependencies asset.Parents) error
 			for _, set := range sets {
 				machineSets = append(machineSets, set)
 			}
-		case externaltypes.Name, nonetypes.Name:
+		case externaltypes.Name, nonetypes.Name, kubevirttypes.Name:
 		case nutanixtypes.Name:
 			mpool := defaultNutanixMachinePoolPlatform()
 			mpool.Set(ic.Platform.Nutanix.DefaultMachinePlatform)

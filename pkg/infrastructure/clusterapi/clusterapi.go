@@ -328,8 +328,12 @@ func (i *InfraProvider) Provision(ctx context.Context, dir string, parents asset
 		i.appliedManifests = append(i.appliedManifests, m)
 
 		if machine, ok := m.(*clusterv1.Machine); ok {
-			machineNames = append(machineNames, machine.Name)
-			capiMachines = append(capiMachines, machine)
+			_, isControlPlane := machine.Labels["cluster.x-k8s.io/control-plane"]
+			isBootstrap := machine.Name == capiutils.GenerateBoostrapMachineName(clusterID.InfraID)
+			if isControlPlane || isBootstrap {
+				machineNames = append(machineNames, machine.Name)
+				capiMachines = append(capiMachines, machine)
+			}
 		}
 		logrus.Infof("Created manifest %+T, namespace=%s name=%s", m, m.GetNamespace(), m.GetName())
 	}

@@ -41,6 +41,8 @@ import (
 	ibmcloudvalidation "github.com/openshift/installer/pkg/types/ibmcloud/validation"
 	"github.com/openshift/installer/pkg/types/network"
 	"github.com/openshift/installer/pkg/types/none"
+	"github.com/openshift/installer/pkg/types/kubevirt"
+	kubevirtvalidation "github.com/openshift/installer/pkg/types/kubevirt/validation"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	nutanixvalidation "github.com/openshift/installer/pkg/types/nutanix/validation"
 	"github.com/openshift/installer/pkg/types/openstack"
@@ -1259,6 +1261,11 @@ func validatePlatform(platform *types.Platform, usingAgentMethod bool, fldPath *
 	if platform.Nutanix != nil {
 		validate(nutanix.Name, platform.Nutanix, func(f *field.Path) field.ErrorList {
 			return nutanixvalidation.ValidatePlatform(platform.Nutanix, f, c, false)
+		})
+	}
+	if platform.KubeVirt != nil {
+		validate(kubevirt.Name, platform.KubeVirt, func(f *field.Path) field.ErrorList {
+			return kubevirtvalidation.ValidatePlatform(platform.KubeVirt, f)
 		})
 	}
 	return allErrs

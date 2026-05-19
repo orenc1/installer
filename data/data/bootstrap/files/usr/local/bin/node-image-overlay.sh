@@ -17,5 +17,9 @@ rsync -a "${ostree_checkout}/usr/etc/" /etc
 echo "Reloading SELinux policy"
 semodule -R
 
+# pick up new unit files from the overlaid /usr
+echo "Reloading systemd to pick up new unit files"
+systemctl daemon-reload
+
 # handle upgrade of sshd between RHEL 9.6 and 9.8
 systemctl --no-block try-restart sshd.service

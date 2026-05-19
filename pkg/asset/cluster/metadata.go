@@ -31,6 +31,7 @@ import (
 	"github.com/openshift/installer/pkg/types/featuregates"
 	gcptypes "github.com/openshift/installer/pkg/types/gcp"
 	ibmcloudtypes "github.com/openshift/installer/pkg/types/ibmcloud"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 	nonetypes "github.com/openshift/installer/pkg/types/none"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	openstacktypes "github.com/openshift/installer/pkg/types/openstack"
@@ -110,6 +111,11 @@ func (m *Metadata) Generate(_ context.Context, parents asset.Parents) (err error
 	case externaltypes.Name, nonetypes.Name:
 	case nutanixtypes.Name:
 		metadata.ClusterPlatformMetadata.Nutanix = nutanix.Metadata(installConfig.Config)
+	case kubevirttypes.Name:
+		metadata.ClusterPlatformMetadata.KubeVirt = &kubevirttypes.Metadata{
+			InfraClusterKubeconfig: installConfig.Config.KubeVirt.InfraClusterKubeconfig,
+			Namespace:              installConfig.Config.KubeVirt.Namespace,
+		}
 	default:
 		return errors.Errorf("no known platform")
 	}

@@ -11,6 +11,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/installconfig"
 	"github.com/openshift/installer/pkg/asset/templates/content/manifests"
 	baremetaltypes "github.com/openshift/installer/pkg/types/baremetal"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	vspheretypes "github.com/openshift/installer/pkg/types/vsphere"
 )
@@ -65,6 +66,8 @@ func (a *IRICertKey) Generate(ctx context.Context, dependencies asset.Parents) e
 		vips = installConfig.Config.Nutanix.APIVIPs
 	case vspheretypes.Name:
 		vips = installConfig.Config.VSphere.APIVIPs
+	case kubevirttypes.Name:
+		vips = installConfig.Config.KubeVirt.APIVIPs
 	}
 
 	cfg.IPAddresses = []net.IP{}

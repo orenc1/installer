@@ -1,6 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
+# If the checkout already exists (e.g. after a reboot), skip pulling
+if [ -d /ostree/repo/tmp/node-image/usr/bin ] || [ -d /var/ostreecontainer/checkout/usr/bin ]; then
+    echo "Node image already checked out, skipping pull"
+    exit 0
+fi
+
 # shellcheck source=release-image.sh.template
 . /usr/local/bin/release-image.sh
 
@@ -65,7 +71,7 @@ if [ $(echo "$ref" | wc -l) != 1 ]; then
     echo "$ref"
     exit 1
 fi
-ostree refs --repo "${ostree_repo}" "$ref" --create coreos/node-image
+ostree refs --repo "${ostree_repo}" "$ref" --create coreos/node-image 2>/dev/null || true
 
 # massive hack to make ostree admin config-diff work in live environments where
 # /etc is actually on a separate mount and not the deployment root proper...

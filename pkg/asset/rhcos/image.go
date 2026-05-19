@@ -22,6 +22,7 @@ import (
 	"github.com/openshift/installer/pkg/types/external"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/kubevirt"
 	"github.com/openshift/installer/pkg/types/none"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
@@ -239,6 +240,19 @@ func osImage(ctx context.Context, ic *installconfig.InstallConfig, machinePool *
 			return rhcos.FindArtifactURL(a)
 		}
 		return "", fmt.Errorf("%s: No nutanix build found", streamArchPrefix)
+	case kubevirt.Name:
+		// Use the openstack qcow2 artifact rather than the kubevirt
+		// ociarchive because CDI's HTTP importer cannot extract the disk
+		// image from an OCI archive. The openstack image is a plain qcow2
+		// that CDI imports directly, and its Ignition provider reads from
+		// the same ConfigDrive path that KubeVirt uses.
+		if a, ok := streamArch.Artifacts["openstack"]; ok {
+			return rhcos.FindArtifactURL(a)
+		}
+		if a, ok := streamArch.Artifacts["qemu"]; ok {
+			return rhcos.FindArtifactURL(a)
+		}
+		return "", fmt.Errorf("%s: No openstack or qemu build found", streamArchPrefix)
 	default:
 		return "", fmt.Errorf("invalid platform %v", platform.Name())
 	}

@@ -13,6 +13,7 @@ import (
 	"github.com/openshift/installer/pkg/infrastructure/clusterapi"
 	gcpcapi "github.com/openshift/installer/pkg/infrastructure/gcp/clusterapi"
 	ibmcloudcapi "github.com/openshift/installer/pkg/infrastructure/ibmcloud/clusterapi"
+	kubevirtcapi "github.com/openshift/installer/pkg/infrastructure/kubevirt/clusterapi"
 	nutanixcapi "github.com/openshift/installer/pkg/infrastructure/nutanix/clusterapi"
 	openstackcapi "github.com/openshift/installer/pkg/infrastructure/openstack/clusterapi"
 	powervscapi "github.com/openshift/installer/pkg/infrastructure/powervs/clusterapi"
@@ -23,6 +24,7 @@ import (
 	"github.com/openshift/installer/pkg/types/featuregates"
 	gcptypes "github.com/openshift/installer/pkg/types/gcp"
 	ibmcloudtypes "github.com/openshift/installer/pkg/types/ibmcloud"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	openstacktypes "github.com/openshift/installer/pkg/types/openstack"
 	powervctypes "github.com/openshift/installer/pkg/types/powervc"
@@ -45,6 +47,8 @@ func ProviderForPlatform(platform string, fg featuregates.FeatureGate) (infrastr
 		return clusterapi.InitializeProvider(gcpcapi.Provider{}), nil
 	case ibmcloudtypes.Name:
 		return clusterapi.InitializeProvider(ibmcloudcapi.Provider{}), nil
+	case kubevirttypes.Name:
+		return clusterapi.InitializeProvider(kubevirtcapi.Provider{}), nil
 	case nutanixtypes.Name:
 		return clusterapi.InitializeProvider(nutanixcapi.Provider{}), nil
 	case powervstypes.Name:

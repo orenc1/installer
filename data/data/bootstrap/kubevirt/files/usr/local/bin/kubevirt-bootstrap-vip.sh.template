@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euo pipefail
+{{- if .PlatformData.KubeVirt }}{{- if .PlatformData.KubeVirt.HasVIPs }}
+
+IFACE=""
+for iface in $(ls /sys/class/net/ | grep -v lo); do
+    if [ -d "/sys/class/net/${iface}" ] && [ "$(cat /sys/class/net/${iface}/operstate 2>/dev/null)" = "up" ]; then
+        IFACE="${iface}"
+        break
+    fi
+done
+
+if [ -z "${IFACE}" ]; then
+    echo "ERROR: No active network interface found"
+    exit 1
+fi
+
+echo "Using network interface: ${IFACE}"
+
+{{- range .PlatformData.KubeVirt.APIVIPs }}
+if ! ip addr show dev "${IFACE}" | grep -q "{{ . }}"; then
+    echo "Adding API VIP {{ . }} to ${IFACE}"
+    ip addr add {{ . }}/32 dev "${IFACE}"
+fi
+{{- end }}
+
+{{- range .PlatformData.KubeVirt.IngressVIPs }}
+if ! ip addr show dev "${IFACE}" | grep -q "{{ . }}"; then
+    echo "Adding Ingress VIP {{ . }} to ${IFACE}"
+    ip addr add {{ . }}/32 dev "${IFACE}"
+fi
+{{- end }}
+
+echo "VIP assignment complete, starting GARP loop"
+
+while true; do
+{{- range .PlatformData.KubeVirt.APIVIPs }}
+    arping -c 1 -I "${IFACE}" -U {{ . }} >/dev/null 2>&1 || true
+{{- end }}
+{{- range .PlatformData.KubeVirt.IngressVIPs }}
+    arping -c 1 -I "${IFACE}" -U {{ . }} >/dev/null 2>&1 || true
+{{- end }}
+    sleep 2
+done
+{{- end }}{{- end }}

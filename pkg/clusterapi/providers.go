@@ -46,6 +46,8 @@ var (
 	GCP = infrastructureProvider("gcp")
 	// IBMCloud is the provider for creating resources in IBM Cloud and powervs.
 	IBMCloud = infrastructureProvider("ibmcloud")
+	// KubeVirt is the provider for creating resources in KubeVirt.
+	KubeVirt = infrastructureProvider("kubevirt")
 	// Nutanix is the provider for creating resources in Nutanix.
 	Nutanix = infrastructureProvider("nutanix")
 	// OpenStack is the provider for creating resources in OpenStack.

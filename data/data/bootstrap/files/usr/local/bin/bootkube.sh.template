@@ -496,6 +496,7 @@ then
 	copy_static_resources_for gcp
 	copy_static_resources_for aws
 	copy_static_resources_for azure
+	copy_static_resources_for kubevirt
 
 	cp mco-bootstrap/manifests/* manifests/
 

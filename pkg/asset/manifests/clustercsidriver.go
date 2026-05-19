@@ -16,6 +16,7 @@ import (
 	azuretypes "github.com/openshift/installer/pkg/types/azure"
 	gcptypes "github.com/openshift/installer/pkg/types/gcp"
 	ibmcloudtypes "github.com/openshift/installer/pkg/types/ibmcloud"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 )
 
 var (
@@ -129,6 +130,10 @@ func (csi *ClusterCSIDriverConfig) Generate(_ context.Context, dependencies asse
 			Filename: clusterCSIDriverConfigFileName,
 			Data:     configData,
 		}
+	case kubevirttypes.Name:
+		// kubevirt-csi-driver-operator handles CSI deployment automatically
+		// when the Infrastructure CR has platformType=KubeVirt. No additional
+		// CSI driver config is needed from the installer side.
 	}
 
 	return nil

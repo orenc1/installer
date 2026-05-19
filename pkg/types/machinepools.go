@@ -6,6 +6,7 @@ import (
 	"github.com/openshift/installer/pkg/types/baremetal"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/kubevirt"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
 	"github.com/openshift/installer/pkg/types/ovirt"
@@ -178,6 +179,9 @@ type MachinePoolPlatform struct {
 
 	// Nutanix is the configuration used when installing on Nutanix.
 	Nutanix *nutanix.MachinePool `json:"nutanix,omitempty"`
+
+	// KubeVirt is the configuration used when installing on KubeVirt.
+	KubeVirt *kubevirt.MachinePool `json:"kubevirt,omitempty"`
 }
 
 // Name returns a string representation of the platform (e.g. "aws" if
@@ -207,6 +211,8 @@ func (p *MachinePoolPlatform) Name() string {
 		return powervs.Name
 	case p.Nutanix != nil:
 		return nutanix.Name
+	case p.KubeVirt != nil:
+		return kubevirt.Name
 	default:
 		return ""
 	}

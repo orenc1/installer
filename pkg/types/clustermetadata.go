@@ -7,6 +7,7 @@ import (
 	"github.com/openshift/installer/pkg/types/baremetal"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/kubevirt"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
 	"github.com/openshift/installer/pkg/types/ovirt"
@@ -42,6 +43,7 @@ type ClusterPlatformMetadata struct {
 	PowerVS   *powervs.Metadata   `json:"powervs,omitempty"`
 	VSphere   *vsphere.Metadata   `json:"vsphere,omitempty"`
 	Nutanix   *nutanix.Metadata   `json:"nutanix,omitempty"`
+	KubeVirt  *kubevirt.Metadata  `json:"kubevirt,omitempty"`
 }
 
 // Platform returns a string representation of the platform
@@ -83,6 +85,9 @@ func (cpm *ClusterPlatformMetadata) Platform() string {
 	}
 	if cpm.Nutanix != nil {
 		return nutanix.Name
+	}
+	if cpm.KubeVirt != nil {
+		return kubevirt.Name
 	}
 	return ""
 }

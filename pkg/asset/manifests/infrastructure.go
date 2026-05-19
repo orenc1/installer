@@ -26,6 +26,7 @@ import (
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
 	"github.com/openshift/installer/pkg/types/network"
+	"github.com/openshift/installer/pkg/types/kubevirt"
 	"github.com/openshift/installer/pkg/types/none"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
@@ -369,6 +370,33 @@ func (i *Infrastructure) Generate(ctx context.Context, dependencies asset.Parent
 				IngressIPs:           installConfig.Config.Nutanix.IngressVIPs,
 				LoadBalancer:         installConfig.Config.Nutanix.LoadBalancer,
 				DNSRecordsType:       installConfig.Config.Nutanix.DNSRecordsType,
+			}
+		}
+	case kubevirt.Name:
+		if installConfig.Config.KubeVirt.NetworkMode == kubevirt.BridgeNetworkMode {
+			config.Spec.PlatformSpec.Type = configv1.BareMetalPlatformType
+			config.Spec.PlatformSpec.BareMetal = &configv1.BareMetalPlatformSpec{}
+			if len(installConfig.Config.KubeVirt.APIVIPs) > 0 {
+				config.Status.PlatformStatus.BareMetal = &configv1.BareMetalPlatformStatus{
+					APIServerInternalIP:  installConfig.Config.KubeVirt.APIVIPs[0],
+					IngressIP:            installConfig.Config.KubeVirt.IngressVIPs[0],
+					APIServerInternalIPs: installConfig.Config.KubeVirt.APIVIPs,
+					IngressIPs:           installConfig.Config.KubeVirt.IngressVIPs,
+				}
+				config.Spec.PlatformSpec.BareMetal.APIServerInternalIPs = types.StringsToIPs(installConfig.Config.KubeVirt.APIVIPs)
+				config.Spec.PlatformSpec.BareMetal.IngressIPs = types.StringsToIPs(installConfig.Config.KubeVirt.IngressVIPs)
+				config.Spec.PlatformSpec.BareMetal.MachineNetworks = types.MachineNetworksToCIDRs(installConfig.Config.MachineNetwork)
+				config.Status.PlatformStatus.BareMetal.MachineNetworks = types.MachineNetworksToCIDRs(installConfig.Config.MachineNetwork)
+			}
+		} else {
+			config.Spec.PlatformSpec.Type = configv1.KubevirtPlatformType
+			if len(installConfig.Config.KubeVirt.APIVIPs) > 0 {
+				config.Status.PlatformStatus.Kubevirt = &configv1.KubevirtPlatformStatus{
+					APIServerInternalIP: installConfig.Config.KubeVirt.APIVIPs[0],
+				}
+				if len(installConfig.Config.KubeVirt.IngressVIPs) > 0 {
+					config.Status.PlatformStatus.Kubevirt.IngressIP = installConfig.Config.KubeVirt.IngressVIPs[0]
+				}
 			}
 		}
 	default:

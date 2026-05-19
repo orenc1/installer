@@ -14,6 +14,7 @@ import (
 	"github.com/openshift/installer/pkg/asset/ignition"
 	"github.com/openshift/installer/pkg/types"
 	baremetaltypes "github.com/openshift/installer/pkg/types/baremetal"
+	kubevirttypes "github.com/openshift/installer/pkg/types/kubevirt"
 	nutanixtypes "github.com/openshift/installer/pkg/types/nutanix"
 	openstacktypes "github.com/openshift/installer/pkg/types/openstack"
 	ovirttypes "github.com/openshift/installer/pkg/types/ovirt"
@@ -47,8 +48,12 @@ func pointerIgnitionConfig(installConfig *types.InstallConfig, rootCA []byte, ro
 		if len(installConfig.VSphere.APIVIPs) > 0 {
 			ignitionHost = net.JoinHostPort(installConfig.VSphere.APIVIPs[0], "22623")
 		}
+	case kubevirttypes.Name:
+		if len(installConfig.KubeVirt.APIVIPs) > 0 {
+			ignitionHost = net.JoinHostPort(installConfig.KubeVirt.APIVIPs[0], "22623")
+		}
 	}
-	return &igntypes.Config{
+	config := &igntypes.Config{
 		Ignition: igntypes.Ignition{
 			Version: igntypes.MaxVersion.String(),
 			Config: igntypes.IgnitionConfig{
@@ -71,6 +76,30 @@ func pointerIgnitionConfig(installConfig *types.InstallConfig, rootCA []byte, ro
 			},
 		},
 	}
+
+	if installConfig.Platform.Name() == kubevirttypes.Name {
+		config.Systemd.Units = append(config.Systemd.Units, igntypes.Unit{
+			Name:    "qemu-guest-agent.service",
+			Enabled: ignutil.BoolToPtr(true),
+		})
+
+		if len(installConfig.KubeVirt.APIVIPs) > 0 {
+			apiVIP := installConfig.KubeVirt.APIVIPs[0]
+			hostsEntries := fmt.Sprintf("\n%s api-int.%s api.%s\n", apiVIP, installConfig.ClusterDomain(), installConfig.ClusterDomain())
+			config.Storage.Files = append(config.Storage.Files, igntypes.File{
+				Node: igntypes.Node{
+					Path: "/etc/hosts",
+				},
+				FileEmbedded1: igntypes.FileEmbedded1{
+					Append: []igntypes.Resource{{
+						Source: ignutil.StrToPtr(dataurl.EncodeBytes([]byte(hostsEntries))),
+					}},
+				},
+			})
+		}
+	}
+
+	return config
 }
 
 // generatePointerMachineConfig generates a machineconfig when a user customizes

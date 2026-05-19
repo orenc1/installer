@@ -37,6 +37,7 @@ import (
 	"github.com/openshift/installer/pkg/types/azure"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/kubevirt"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
 	"github.com/openshift/installer/pkg/types/powervc"
@@ -356,6 +357,20 @@ func (c *system) Run(ctx context.Context) error { //nolint:gocyclo
 					"IBMCLOUD_AUTH_URL":  iamEndpoint,
 					"LOGLEVEL":           "5",
 				},
+			),
+		)
+	case kubevirt.Name:
+		controllers = append(controllers,
+			c.getInfrastructureController(
+				&KubeVirt,
+				[]string{
+					"--health-addr={{suggestHealthHostPort}}",
+					"--leader-elect=false",
+					"--webhook-port={{.WebhookPort}}",
+					"--webhook-cert-dir={{.WebhookCertDir}}",
+					"--metrics-bind-addr=0",
+				},
+				map[string]string{},
 			),
 		)
 	case nutanix.Name:

@@ -17,6 +17,7 @@ import (
 	"github.com/openshift/installer/pkg/types/featuregates"
 	"github.com/openshift/installer/pkg/types/gcp"
 	"github.com/openshift/installer/pkg/types/ibmcloud"
+	"github.com/openshift/installer/pkg/types/kubevirt"
 	"github.com/openshift/installer/pkg/types/none"
 	"github.com/openshift/installer/pkg/types/nutanix"
 	"github.com/openshift/installer/pkg/types/openstack"
@@ -43,6 +44,7 @@ var (
 		baremetal.Name,
 		gcp.Name,
 		ibmcloud.Name,
+		kubevirt.Name,
 		nutanix.Name,
 		openstack.Name,
 		powervc.Name,
@@ -326,6 +328,11 @@ type Platform struct {
 	// Nutanix is the configuration used when installing on Nutanix.
 	// +optional
 	Nutanix *nutanix.Platform `json:"nutanix,omitempty"`
+
+	// KubeVirt is the configuration used when installing on KubeVirt
+	// (OpenShift Virtualization).
+	// +optional
+	KubeVirt *kubevirt.Platform `json:"kubevirt,omitempty"`
 }
 
 // OperatorPublishingStrategy is used to control the visibility of the components which can be used to have a mix of public
@@ -378,6 +385,8 @@ func (p *Platform) Name() string {
 		return powervs.Name
 	case p.Nutanix != nil:
 		return nutanix.Name
+	case p.KubeVirt != nil:
+		return kubevirt.Name
 	default:
 		return ""
 	}

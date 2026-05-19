@@ -10,6 +10,7 @@ import (
 	baremetaldefaults "github.com/openshift/installer/pkg/types/baremetal/defaults"
 	gcpdefaults "github.com/openshift/installer/pkg/types/gcp/defaults"
 	ibmclouddefaults "github.com/openshift/installer/pkg/types/ibmcloud/defaults"
+	kubevirtdefaults "github.com/openshift/installer/pkg/types/kubevirt/defaults"
 	nonedefaults "github.com/openshift/installer/pkg/types/none/defaults"
 	nutanixdefaults "github.com/openshift/installer/pkg/types/nutanix/defaults"
 	openstackdefaults "github.com/openshift/installer/pkg/types/openstack/defaults"
@@ -132,6 +133,8 @@ func SetInstallConfigDefaults(c *types.InstallConfig) {
 		nonedefaults.SetPlatformDefaults(c.Platform.None)
 	case c.Platform.Nutanix != nil:
 		nutanixdefaults.SetPlatformDefaults(c.Platform.Nutanix)
+	case c.Platform.KubeVirt != nil:
+		kubevirtdefaults.SetPlatformDefaults(c.Platform.KubeVirt)
 	}
 
 	if c.AdditionalTrustBundlePolicy == "" {
